@@ -1,64 +1,65 @@
-# Folder Mover Utility
+# folder-mover
 
-A simple Python-based tool to safely merge and move files between directories. This utility is designed to help organize or consolidate folders (like Google Takeout or similar) without overwriting existing files in the destination.
+A command-line Python tool that merges one folder into another without overwriting existing files, for example to consolidate an exported archive into a working folder. Program messages are in Indonesian.
 
-## 🚀 Overview
+## Features
 
-The script performs two main stages:
-1.  **Stage 1: Safe Merge & Move** - Iterates through the source directory and moves files to the destination. It **only** moves a file if it doesn't already exist at the destination path, ensuring no data is accidentally overwritten.
-2.  **Stage 2: Cleanup** - Automatically removes empty folders (or folders containing only system files like `.DS_Store`) from the source directory after the move is complete.
+- Moves files, including those in subfolders, only if nothing exists at the same path in the destination
+- Recreates the folder structure at the destination
+- Then removes source subfolders that are empty or contain only `.DS_Store`
+- `--dry-run` shows the plan without changing anything
+- Refuses source and destination folders that are the same or nested in one another
+- Prints each moved, skipped and removed item, followed by totals
 
-## 📋 Requirements
+## Requirements
 
-- **Python 3.x**
-- No external dependencies (uses standard library: `os`, `shutil`)
-- Developed/tested on **macOS** (includes specific handling for `.DS_Store` files)
+- Python 3.9 or later
+- No third-party packages
 
-## 🛠️ Setup & Run
+## Installation
 
-### 1. Clone or Download
-Ensure you have the script locally.
-
-### 2. Configure Paths
-Currently, the source and destination paths are hardcoded in `main.py`. You **must** update these before running the script:
-
-Open `main.py` and modify lines 61 and 64:
-```python
-# Source Path (e.g., Downloads/Takeout/Drive)
-sumber = os.path.join(home_dir, "Downloads", "Takeout", "Drive")
-
-# Destination Path (e.g., Documents/MyWork)
-tujuan = os.path.join(home_dir, "Documents", "02 Kantor", "04 TREEO")
-```
-
-### 3. Run the Script
-Execute the script using Python:
 ```bash
-python3 main.py
+git clone https://github.com/mardiansyahgunting1314/folder-mover.git
+cd folder-mover
+python -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
 ```
 
-## 📜 Scripts & Entry Points
+## Usage
 
-- `main.py`: The main entry point that contains the logic for `safe_merge_and_move` and the execution block.
+Preview first, then run:
 
-## ⚙️ Environment Variables & Config
+```bash
+python folder-mover/main.py <source> <destination> --dry-run
+python folder-mover/main.py <source> <destination>
+```
 
-- **Hardcoded Paths**: The script uses `os.path.expanduser("~")` to resolve the home directory and then constructs paths relative to it.
-- **TODO**: Implement command-line arguments (e.g., using `argparse`) or an `.env` file to set paths without modifying the code.
+| Argument | Description |
+| --- | --- |
+| `source` | Folder to move files from |
+| `destination` | Folder to merge into; created if missing |
+| `--dry-run` | Show what would happen |
 
-## 🧪 Tests
+The exit status is non-zero if the paths are rejected or any operation fails.
 
-- No automated tests currently implemented.
-- **Manual Verification**: The script prints status messages (✅ for moved files, ⏭️ for skipped files, 🗑️ for deleted folders) during execution for transparency.
+## Tests
 
-## 📁 Project Structure
+```bash
+python -m unittest discover -s tests
+```
+
+## Project structure
 
 ```text
-folder-mover/
-├── main.py        # Core logic and entry point
-└── .venv/         # Virtual environment (optional)
+folder-mover/main.py   # MoveConfig, FolderMover and the CLI
+tests/                 # unit tests
+requirements.txt       # no third-party packages
 ```
 
-## 📄 License
+## Limitations
 
-- **TODO**: Add license information (e.g., MIT, Apache 2.0).
+- Files that already exist at the destination stay in the source; their contents are not compared.
+- `.DS_Store` files are not moved.
+- Symbolic links to folders are not followed.
+- Files are moved, not copied, and there is no undo.
